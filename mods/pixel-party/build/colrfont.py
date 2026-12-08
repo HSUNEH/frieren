@@ -98,13 +98,24 @@ def build(path, family, frames, palette, W, H, first=0xE000):
 LAYER_FIRST = 0xF0000  # Supplementary Private Use Area-A: where mac_layers maps each colour layer
 
 
+def empty_glyph(unit=32):
+    """A glyph that draws nothing in the sprite's box but still has an outline: one unit square far below it."""
+    pen = TTGlyphPen(None)
+    y = -128 * unit
+    pen.moveTo((0, y)); pen.lineTo((0, y + unit)); pen.lineTo((unit, y + unit)); pen.lineTo((unit, y)); pen.closePath()
+    return pen.glyph()
+
+
 def mac_layers(path, json_path=None):
-    """Make a finished COLRv0 font usable where colour fonts draw in one colour (Herdr on macOS).
+    """Make a finished COLRv0 font usable where colour fonts draw in one colour (Herdr on macOS and Linux).
 
     - maps 'm' (to the empty space glyph): GPUI on macOS skips a font family that has no 'm', so without it the
       family is never used and every sprite shows as a missing-glyph box;
     - gives every colour layer a code point of its own (from LAYER_FIRST), and after each base glyph's layers an
-      empty glyph with the base's advance, so a mod can draw a sprite as a stack of one-colour texts;
+      empty glyph with the base's advance, so a mod can draw a sprite as a stack of one-colour texts. The empty glyph
+      has one 1-pixel square far below the baseline (cut off by the sprite's box): on Linux, GPUI treats a glyph
+      with no outline as missing and draws that code point from another font instead (a Nerd Font has icons
+      there), which put stray icons over the sprites;
     - writes <font>.layers.json: {"palette": ["#rrggbbaa", ...], "g": {"<base code point>": [first, c0, c1, ...]}}:
       layer k of that base (palette index ck) is at first + k, and its empty glyph at first + len(cs).
     Windows keeps drawing the base glyphs in colour; nothing it uses changes."""
@@ -127,8 +138,7 @@ def mac_layers(path, json_path=None):
             cmap[cp] = l.name
             cp += 1
         empty = f'{base}.empty'
-        if empty not in glyf:
-            glyf[empty] = TTGlyphPen(None).glyph()  # also appends it to the glyph order
+        glyf[empty] = empty_glyph()  # also appends it to the glyph order the first time
         hmtx[empty] = (hmtx[base][0], 0)
         cmap[cp] = empty
         cp += 1

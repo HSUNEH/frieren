@@ -38,15 +38,16 @@ function find(node, id) {
   }
   return null;
 }
-// macOS draws colour fonts in one colour, so there a sprite is a stack of one-colour texts (lib.js layered), from the
-// fonts' layer maps: loaded once by loadLayers, keyed by family. Elsewhere (and until they load) the colour glyphs.
+// Herdr draws colour fonts in one colour on macOS and Linux, so there a sprite is a stack of one-colour texts (lib.js
+// layered), from the fonts' layer maps: loaded once by loadLayers, keyed by family. On Windows (and until they load)
+// the colour glyphs.
 // herdrWindow() can be null while the app starts: ask each time, and until it answers tell by the home folder.
 const platform = () => herdrWindow()?.platform ?? (/^[A-Za-z]:[\\/]/.test(home()) ? "windows" : home().startsWith("/Users/") ? "macos" : "linux");
 const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
 const LAYERS = new Map();
 const STACKS = new Map(); // family + frames -> layered(): the same frames come back on every render
 async function loadLayers(families) {
-  if (platform() !== "macos") return false;
+  if (platform() === "windows") return false;
   let added = false;
   for (const family of families) {
     if (LAYERS.has(family)) continue;

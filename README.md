@@ -16,7 +16,7 @@ account's plan usage in the top bar, and the account and model on every pane. Pi
 
 ![Frieren Pixel layout in Herdr](docs/frieren-pixel.png)
 
-> Windows 10/11 and macOS (see [macOS](#macos)). The UI text is English.
+> Windows 10/11, macOS (see [macOS](#macos)) and Linux (see [Linux](#linux)). The UI text is English.
 
 ## Frieren Pixel
 
@@ -459,11 +459,25 @@ These mods are trusted code that runs on your machine. Before installing, know t
   `~/.config/herdr-app/.thumbs`. Frieren Pixel also rewrites the background and color lines of its
   own layout file once an hour.
 
+## Linux
+
+Works on Linux too, the same way as on macOS (tested on Ubuntu 26.04, Wayland, Herdr 0.1.20). What differs:
+
+| What | On Linux |
+|---|---|
+| Requirements | Herdr, `python3` on PATH, `hc` and `git` on PATH; `xdg-open` (results panel); `wl-paste` or `xclip` for smart paste; Pillow for thumbnails |
+| Session lists | Claude Code transcripts in `~/.claude/projects` (there is no Claude desktop app on Linux), and `codex` on PATH for the Codex list (untested: no Codex on the test machine) |
+| Extra accounts | the same shell wrappers in `~/.local/bin` as on macOS |
+| Caches | `~/.local/share/herdr-sessions` (or `$XDG_DATA_HOME/herdr-sessions`) |
+| Paste | leave out `terminal` → `ctrl-v` when merging `keys.json`: smart paste pastes only text here, while Herdr's own `Ctrl+V` (`terminal.paste_image`) also pastes screenshots |
+| Sprites | as on macOS: Herdr draws colour fonts in one colour, so each sprite is a stack of one-colour layers |
+| Install | the macOS steps above work as they are (they need `rsync`) |
+
 Spending a Codex reset pass is permanent. It always asks for confirmation first.
 
 ## Known limits
 
-- Windows and macOS. Linux paths are in place but untested.
+- Windows, macOS and Linux. Linux is tested on one machine (Ubuntu 26.04, Wayland).
 - `Ctrl+V` smart paste works only while one of these layouts is shown. In other layouts that binding
   does nothing: use `Ctrl+Shift+V`, or remove the `terminal` → `ctrl-v` key.
 - The Claude list needs the Claude desktop app. Without the Codex app's `state_5.sqlite`, the Codex list
